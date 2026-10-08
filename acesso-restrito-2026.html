@@ -22,14 +22,28 @@
       <button type="submit" class="btn btn-primary" style="width: 100%;">Entrar no Painel</button>
     </form>
   </div>
+  <script src="js/db-config.js"></script>
+  <script src="js/db.js"></script>
   <script>
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const pwd = document.getElementById('password').value;
+      
+      let url = "";
+      let key = "";
+      if (window.dbService) {
+        const creds = window.dbService.getCredentials();
+        url = creds.url;
+        key = creds.anonKey;
+      } else if (window.SUPABASE_CONFIG) {
+        url = window.SUPABASE_CONFIG.url;
+        key = window.SUPABASE_CONFIG.anonKey;
+      }
+      
       const res = await fetch('/api/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: pwd })
+        body: JSON.stringify({ password: pwd, url, key })
       });
       if (res.ok) {
         window.location.href = '/gestao-secreta-2026.html';
